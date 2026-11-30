@@ -11,6 +11,7 @@ use App\Models\ReportExport;
 use App\Models\User;
 use App\Services\Report\ReportExportService;
 use App\Services\Report\ReportService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
@@ -147,6 +148,9 @@ test('ReportExportService::create defensively rejects an unknown report type', f
 });
 
 test('dashboard summary returns company scope for report viewers', function () {
+    // Freeze at 05:00 UTC (12:00 Asia/Ho_Chi_Minh) so the UTC date used by factories
+    // matches the company-timezone "today" used by DashboardService.
+    $this->travelTo(Carbon::parse('2026-06-15 05:00:00', 'UTC'));
     $company = Company::factory()->create();
     $user = reportUser(['can_view_employee_reports']);
 
@@ -207,6 +211,9 @@ test('dashboard summary returns company scope for report viewers', function () {
 });
 
 test('dashboard summary returns self scope without company aggregates', function () {
+    // Freeze at 05:00 UTC (12:00 Asia/Ho_Chi_Minh) so the UTC date used by factories
+    // matches the company-timezone "today" used by DashboardService.
+    $this->travelTo(Carbon::parse('2026-06-15 05:00:00', 'UTC'));
     $company = Company::factory()->create();
     $employee = Employee::factory()->create([
         'company_id' => $company->id,
