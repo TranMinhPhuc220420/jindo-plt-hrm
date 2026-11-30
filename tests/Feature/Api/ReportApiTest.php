@@ -11,6 +11,7 @@ use App\Models\ReportExport;
 use App\Models\User;
 use App\Services\Report\ReportExportService;
 use App\Services\Report\ReportService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
@@ -204,6 +205,21 @@ test('dashboard summary returns company scope for report viewers', function () {
     expect(count($this->actingAs($user)->withHeaders(spaJsonHeaders())
         ->getJson('/api/dashboard/summary')
         ->json('data.attendance_last_7_days')))->toBe(7);
+});
+
+test('dashboard new hires count includes the first and last day of the month', function () {
+    $this->travelTo(Carbon::parse('2026-06-30 05:00:00', 'UTC'));
+    $company = Company::factory()->create();
+    $user = reportUser(['can_view_employee_reports']);
+
+    foreach (['2026-05-31', '2026-06-01', '2026-06-30', '2026-07-01'] as $hiredAt) {
+        Employee::factory()->create(['company_id' => $company->id, 'hired_at' => $hiredAt]);
+    }
+
+    $this->actingAs($user)->withHeaders(spaJsonHeaders())
+        ->getJson('/api/dashboard/summary')
+        ->assertOk()
+        ->assertJsonPath('data.new_hires_month', 2);
 });
 
 test('dashboard summary returns self scope without company aggregates', function () {

@@ -81,7 +81,8 @@ class DashboardService
 
         $newHiresMonth = Employee::query()
             ->where('company_id', $companyId)
-            ->whereBetween('hired_at', [$monthStart, $monthEnd])
+            ->whereDate('hired_at', '>=', $monthStart)
+            ->whereDate('hired_at', '<=', $monthEnd)
             ->count();
 
         return [
